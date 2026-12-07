@@ -113,7 +113,7 @@ runtime library to install.
 ## Pause
 
 The publisher keeps streaming while the game is paused and reports the
-pause on the ratified `session.paused` channel ([CONVENTIONS C-11](https://github.com/Open-Game-Standards/OGS-Telemetry-Standard/blob/main/CONVENTIONS.md#c-11-pause)), so motion
+pause on the ratified `session.paused` channel ([CONVENTIONS C-11](https://github.com/Open-Game-Standards/OGS-Telemetry-Standard/blob/main/CONVENTIONS.md#c-11-pause-and-control)), so motion
 rigs and haptics come to rest instead of freezing mid-move or dropping
 the session. `SceneTree.Paused` is detected automatically (`AutoDetectPause`; the node ticks from `SceneTree.ProcessFrame`, so it never processes your scene during a pause);
 games that pause another way call `SetPaused(true/false)`. Nothing to wire.
