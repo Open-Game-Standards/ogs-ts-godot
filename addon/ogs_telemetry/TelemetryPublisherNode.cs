@@ -81,7 +81,7 @@ public sealed partial class TelemetryPublisherNode : Node3D
     [Export] public bool AutoDetectPause = true;
 
     Core.TelemetryPublisher? _publisher;
-    bool _manualPaused, _wasPaused;
+    bool _manualPaused, _wasSuspended;
     Core.TelemetrySender? _sender;
     bool _tornDown;
     readonly Core.BodyDynamicsDeriver _deriver = new();
@@ -171,7 +171,8 @@ public sealed partial class TelemetryPublisherNode : Node3D
         // cadence): engine-measured velocity, quaternion-delta rates.
         // Nothing is measured while paused (C-11); resuming starts the
         // derivation fresh rather than differentiating across the pause
-        if (SendBodyDynamics && AutoBindBody != null && !paused)
+        bool suspended = paused || !pub.InControl;
+        if (SendBodyDynamics && AutoBindBody != null && !suspended)
         {
             if (GodotObject.IsInstanceValid(AutoBindBody))
             {
@@ -179,7 +180,7 @@ public sealed partial class TelemetryPublisherNode : Node3D
                 var t = Time.GetTicksMsec() / 1000.0;
                 var pos = ToStandard(body.GlobalPosition);
                 var quat = ToStandard(body.GlobalTransform.Basis.GetRotationQuaternion());
-                if (_wasPaused)
+                if (_wasSuspended)
                     _deriver.Reset(pos, quat, t);
                 else
                     _deriver.Sample(t, pos, quat, hasVelocity: true,
@@ -191,7 +192,7 @@ public sealed partial class TelemetryPublisherNode : Node3D
                 _deriver.Reset(default, System.Numerics.Quaternion.Identity, 0);
             }
         }
-        _wasPaused = paused;
+        _wasSuspended = suspended;
         pub.Tick(Time.GetTicksMsec() / 1000.0);
     }
 
